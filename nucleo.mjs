@@ -55,7 +55,10 @@ export const META = {
   walter: ['Índice de Walter', 'Paliativos y pronóstico', 'Pronóstico de mortalidad', '2026-09-28'],
   lee: ['Índice de Lee', 'Paliativos y pronóstico', 'Pronóstico de mortalidad', '2026-09-28'],
   maltrato: ['Signos de alarma de maltrato', 'Social', 'Riesgo social', '2026-09-28'],
-  eq5d: ['EuroQol-5D-5L', 'Funcional', 'Participación', '2026-09-28']
+  eq5d: ['EuroQol-5D-5L', 'Funcional', 'Participación', '2026-09-28'],
+  // Funciones de la app que no son escalas de la VGI: se cuentan aparte, en "Funciones".
+  // Trayectoria (2.15.0) se añadirá aquí cuando VGI Digital registre su evento "ficha/trayectoria".
+  vacunacion: ['Vacunas', 'Funciones', 'Promoción y prevención', '2026-11-27']
 };
 
 const NOMBRES = {
