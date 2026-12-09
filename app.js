@@ -8,7 +8,7 @@ const RECARGA_MS = 5 * 60 * 1000;
 const FEST = new Set(['2026-10-12', '2026-11-02', '2026-11-16', '2026-12-08', '2026-12-25',
   '2027-01-01', '2027-01-11', '2027-03-22', '2027-03-25', '2027-03-26', '2027-05-01', '2027-05-10', '2027-05-31', '2027-06-07',
   '2027-07-05', '2027-07-20', '2027-08-07', '2027-08-16', '2027-10-18', '2027-11-01', '2027-11-15', '2027-12-08', '2027-12-25']);
-const EJES = ['Funcional', 'Clínico', 'Mental', 'Paliativos y pronóstico', 'Social'];
+const EJES = ['Funcional', 'Clínico', 'Mental', 'Paliativos y pronóstico', 'Social', 'Funciones'];
 const VISTAS = ['panorama', 'dia', 'reloj', 'calor', 'fichas', 'audiencia', 'datos'];
 const NOMBRE_P = {'7': 'Últimos 7 días', '30': 'Últimos 30 días', todo: 'Desde el inicio'};
 
@@ -27,7 +27,7 @@ const fLarga = s => { const p = s.split('-'); return (+p[2]) + ' de ' + MESL[+p[
 const dSem = s => new Date(s + 'T12:00:00Z').getUTCDay();
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C = () => ({c1: css('--c1'), c2: css('--c2'), c3: css('--c3'), c4: css('--c4'), c5: css('--c5'), c6: css('--c6'), gris: css('--gris'), rejilla: css('--rejilla'), tinta: css('--tinta'), tenue: css('--tenue'), tarjeta: css('--tarjeta'), terracota: css('--terracota')});
-const colorEje = e => { const c = C(); return [c.c1, c.c2, c.c3, c.c4, c.c5][EJES.indexOf(e)] || c.gris; };
+const colorEje = e => { const c = C(); return [c.c1, c.c2, c.c3, c.c4, c.c5, c.c6][EJES.indexOf(e)] || c.gris; };
 
 const estado = {datos: null, p: 'todo', v: 'panorama', metrica: 'sesiones', orden: ['aperturas', -1], buscar: ''};
 
@@ -150,7 +150,7 @@ function vistaPanorama(sec){
   const conUso = fx.filter(f => f.ap > 0).length;
   const cifras = h('div', {class: 'cifras'},
     (() => { const c = cifra('Sesiones', fInt(S), prev ? cambioSpan(Spv ? S / Spv - 1 : null, ' frente a los ' + k + ' días anteriores') : 'Sesiones en la app, día a día', true); c.append(spark); return c; })(),
-    cifra('Fichas abiertas', fInt(A), prev ? cambioSpan(Ap ? A / Ap - 1 : null, ' frente al periodo anterior') : conUso + ' de ' + fx.length + ' escalas con uso'),
+    cifra('Fichas abiertas', fInt(A), prev ? cambioSpan(Ap ? A / Ap - 1 : null, ' frente al periodo anterior') : conUso + ' de ' + fx.length + ' fichas con uso'),
     cifra('Fichas por sesión', f2(fps), prev && Spv ? cambioSpan(fps / (Ap / Spv) - 1, ' frente al periodo anterior') : 'Escalas distintas por visita'),
     cifra('Hoy, hasta ahora', fInt(hoy.sesiones), fInt(hoy.aperturas) + ' fichas abiertas; el día cierra a medianoche'),
     cifra('Países', fInt(pais.length), fPct(1 - col / (totP || 1)) + ' del tráfico fuera de Colombia'),
@@ -371,9 +371,9 @@ function vistaFichas(sec){
   const n50 = acum.findIndex(v => v >= .5) + 1;
   const mos = h('div', {class: 'chart'}), caja = h('div', {class: 'caja'}), buscar = h('input', {type: 'search', placeholder: 'Buscar escala, eje o grupo', 'aria-label': 'Buscar escala', value: estado.buscar});
   sec.replaceChildren(titulo(5, NOMBRE_P[estado.p], 'Fichas', 't-fichas'),
-    h('p', {class: 'lema'}, 'Se abrieron ', b(fInt(suma(fx, 'ap'))), ' fichas. La mitad de las aperturas se concentra en ', b(fInt(n50)), ' de las ', fInt(fx.length), ' escalas; la más consultada es ', b(orden[0].escala), ' (' + fPct(orden[0].ap / tot) + ').'),
-    tarjeta('Mosaico de las ' + fx.length + ' fichas', 'El área de cada recuadro es proporcional a sus aperturas en el periodo, agrupadas por eje de la VGI. Pase el cursor por los pequeños para ver su nombre.',
-      leyenda(ejes.map(([e, v]) => [colorEje(e), e + ' ' + fPct(v / tot)])), mos),
+    h('p', {class: 'lema'}, 'Se abrieron ', b(fInt(suma(fx, 'ap'))), ' fichas. La mitad de las aperturas se concentra en ', b(fInt(n50)), ' de las ', fInt(fx.length), ' fichas; la más consultada es ', b(orden[0].escala), ' (' + fPct(orden[0].ap / tot) + ').'),
+    tarjeta('Mosaico de las ' + fx.length + ' fichas', 'El área de cada recuadro es proporcional a sus aperturas en el periodo, agrupadas por eje de la VGI. Vacunas, que no es una escala, se cuenta aparte en Funciones. Pase el cursor por los pequeños para ver su nombre.',
+      leyenda(ejes.map(([e, v]) => [colorEje(e), e + ' ' + fPctFino(v / tot)])), mos),
     tarjeta('Ranking', '"Por día" divide las aperturas entre los días en que la ficha estuvo disponible dentro del periodo, para comparar en igualdad las cuatro fichas publicadas el 1 de octubre.', h('div', {class: 'herr'}, buscar), caja));
   buscar.addEventListener('input', () => { estado.buscar = buscar.value.trim(); tablaFichas(caja, fx, tot); });
   mosaico(mos, fx, tot); tablaFichas(caja, fx, tot);
